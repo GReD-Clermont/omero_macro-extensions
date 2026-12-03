@@ -52,12 +52,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 
 @ExtendWith(TestResultLogger.class)
-class OMEROExtensionTest {
+class OMEROExtensionTest extends IntegrationTest {
 
     private static final Object[] NULL_ARRAY = {null, null, null, null};
 
-    private static final String HOSTNAME = "omero";
-    private static final double PORT     = 4064;
     private static final String USERNAME = "testUser";
     private static final String PASSWORD = "password";
 
@@ -318,7 +316,7 @@ class OMEROExtensionTest {
         String generatedString = new String(array, StandardCharsets.UTF_8);
         try (PrintStream out = new PrintStream(Files.newOutputStream(Paths.get(filename)),
                                                false,
-                                               StandardCharsets.UTF_8.name())) {
+                                               StandardCharsets.UTF_8)) {
             out.print(generatedString);
         }
 

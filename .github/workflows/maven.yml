@@ -22,14 +22,6 @@ jobs:
     steps:
       - name: Checkout
         uses: &checkout_action actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - name: Checkout omero-test-infra
-        uses: *checkout_action
-        with:
-          repository: openmicroscopy/omero-test-infra
-          submodules: true
-          path: .omero
       - name: Set up JDK 11
         uses: &setup_java_action actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
         with:
@@ -49,12 +41,8 @@ jobs:
           mvn versions:set -DremoveSnapshot
           VERSION=$(mvn help:evaluate -N -Dexpression=project.version -q -DforceStdout)
           mvn versions:set -DnewVersion="$VERSION-${VERSION_SUFFIX##*/}"
-      - name: Test with Maven and omero-test-infra through Docker
-        run: $GITHUB_WORKSPACE/.omero/lib-docker
-        env:
-          DOCKER_ARGS: -v ${{ env.HOME }}/.m2:/root/.m2 -v ${{ github.workspace }}/target:/src/target -t
-      - name: Set folders ownership back to current user
-        run: sudo chown -R $(id -u):$(id -g) $GITHUB_WORKSPACE && sudo chown -R $(id -u):$(id -g) $HOME
+      - name: Test with Maven and Testcontainers
+        run: mvn package
       - name: Upload Test Results
         uses: &upload_action actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -133,7 +121,7 @@ jobs:
           distribution: *java_distrib
           server-id: github # Value of the distributionManagement/repository/id field of the pom.xml
           gpg-private-key: ${{ secrets.GPG_KEY }} # Value of the GPG private key to import
-          gpg-passphrase-env-var: GPG_PASSPHRASE # env variable for GPG private
+          gpg-passphrase-env-var: GPG_PASSPHRASE # env variable for GPG private key passphrase
       - *download_test_results
       - *append_version_suffix
       - name: Publish to GitHub Packages Apache Maven

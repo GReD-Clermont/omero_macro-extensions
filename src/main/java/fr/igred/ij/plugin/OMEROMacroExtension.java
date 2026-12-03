@@ -53,6 +53,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -1611,7 +1612,7 @@ public class OMEROMacroExtension implements PlugIn, MacroExtension {
                         result.write(buffer, 0, length);
                         length = is.read(buffer);
                     }
-                    IJ.log(result.toString("UTF-8"));
+                    IJ.log(result.toString(StandardCharsets.UTF_8));
                 }
             } catch (IOException e) {
                 IJ.error("Could not retrieve commands.");
@@ -1643,7 +1644,7 @@ public class OMEROMacroExtension implements PlugIn, MacroExtension {
         switch (name) {
             case "connectToOMERO":
                 String host = ((String) args[0]);
-                int port = ((Double) args[1]).intValue();
+                int port = ((Number) args[1]).intValue();
                 String username = ((String) args[2]);
                 String password = ((String) args[3]);
                 boolean connected = connect(host, port, username, password);
