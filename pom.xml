@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <artifactId>pom-scijava</artifactId>
         <groupId>org.scijava</groupId>
-        <version>38.0.1</version>
+        <version>45.1.0</version>
     </parent>
 
     <groupId>fr.igred</groupId>
@@ -19,7 +19,7 @@
     <inceptionYear>2021</inceptionYear>
 
     <organization>
-        <name>GReD</name>
+        <name>iGReD</name>
         <url>https://www.igred.fr</url>
     </organization>
 
@@ -37,7 +37,7 @@
             <name>Pierre Pouchin</name>
             <email>pierre.pouchin@uca.fr</email>
             <url>https://www.igred.fr/en/member/pierre_pouchin/</url>
-            <organization>GReD (INSERM U1103 / CNRS UMR 6293 / UCA)</organization>
+            <organization>iGReD (INSERM U1103 / CNRS UMR 6293 / UCA)</organization>
             <organizationUrl>https://www.igred.fr</organizationUrl>
             <roles>
                 <role>lead</role>
@@ -93,6 +93,20 @@
         <license.licenseName>gpl_v2</license.licenseName>
         <license.copyrightOwners>GReD</license.copyrightOwners>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Pulled transitively via bio-formats: declared at runtime scope so it stays off the
+            compile/javadoc classpath: its jar has a class in the default package, which the javadoc
+            tool cannot place on the JDK 9+ module path ("Unable to derive module descriptor"). -->
+            <dependency>
+                <groupId>ome</groupId>
+                <artifactId>turbojpeg</artifactId>
+                <version>${bio-formats.version}</version>
+                <scope>runtime</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
