@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.text.NumberFormat;
@@ -562,15 +563,19 @@ class OMEROExtensionTest extends IntegrationTest {
 
     @Test
     void testDownloadImage() throws IOException {
-        Object[]   args    = {1.0d, "."};
+        Path       tmpDir  = Files.createTempDirectory(null);
+        Object[]   args    = {1.0d, tmpDir.toString()};
         String     results = ext.handleExtension("downloadImage", args);
         String[]   paths   = results.split(",");
         List<File> files   = Arrays.stream(paths).map(File::new).collect(Collectors.toList());
         assertEquals(2, paths.length);
         assertTrue(files.get(0).exists());
         assertTrue(files.get(1).exists());
+        File parent = files.get(0).getParentFile();
         Files.deleteIfExists(files.get(0).toPath());
         Files.deleteIfExists(files.get(1).toPath());
+        Files.deleteIfExists(parent.toPath());
+        Files.deleteIfExists(tmpDir);
     }
 
 
