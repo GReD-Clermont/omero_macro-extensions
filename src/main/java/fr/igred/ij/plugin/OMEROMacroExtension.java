@@ -55,7 +55,6 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -72,6 +71,8 @@ import java.util.stream.Collectors;
 
 import static ij.macro.ExtensionDescriptor.newDescriptor;
 import static java.lang.Integer.parseInt;
+import static java.time.ZoneOffset.UTC;
+import static java.time.ZonedDateTime.now;
 
 
 /** This class provides a set of ImageJ macros to interact with OMERO. */
@@ -295,8 +296,8 @@ public class OMEROMacroExtension implements PlugIn, MacroExtension {
      *
      * @return True if the link is invalid, false otherwise.
      */
-    private boolean isInvalidLink(Map<String, Long> objects,
-                                  Map<String, Long> annotations) {
+    private static boolean isInvalidLink(Map<String, Long> objects,
+                                         Map<String, Long> annotations) {
         Long projectId = objects.get(PROJECT);
         Long imageId   = objects.get(IMAGE);
 
@@ -305,9 +306,9 @@ public class OMEROMacroExtension implements PlugIn, MacroExtension {
         hcs.computeIfAbsent(PLATE, objects::get);
         hcs.computeIfAbsent(WELL, objects::get);
 
-        int nObjects     = objects.values().size();
-        int nAnnotations = annotations.values().size();
-        int nHCS         = hcs.values().size();
+        int nObjects     = objects.size();
+        int nAnnotations = annotations.size();
+        int nHCS         = hcs.size();
 
         boolean linkNotTwo      = nObjects + nAnnotations != 2;
         boolean linkAnnotations = nAnnotations == 2;
@@ -883,7 +884,7 @@ public class OMEROMacroExtension implements PlugIn, MacroExtension {
             TableWrapper table = tables.get(tableName);
             if (table != null) {
                 String timestamp = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss", Locale.ROOT)
-                                                    .format(ZonedDateTime.now());
+                                                    .format(now(UTC));
                 String newName;
                 if (tableName == null || tableName.isEmpty()) {
                     newName = timestamp + "_" + table.getName();
