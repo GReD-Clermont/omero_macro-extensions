@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2021-2023 GReD
+ *  Copyright (C) 2021-2026 GReD
  *
  * This program is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License as published by the Free Software
@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.text.NumberFormat;
@@ -52,12 +53,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 
 @ExtendWith(TestResultLogger.class)
-class OMEROExtensionTest {
+class OMEROExtensionTest extends IntegrationTest {
 
     private static final Object[] NULL_ARRAY = {null, null, null, null};
 
-    private static final String HOSTNAME = "omero";
-    private static final double PORT     = 4064;
     private static final String USERNAME = "testUser";
     private static final String PASSWORD = "password";
 
@@ -318,7 +317,7 @@ class OMEROExtensionTest {
         String generatedString = new String(array, StandardCharsets.UTF_8);
         try (PrintStream out = new PrintStream(Files.newOutputStream(Paths.get(filename)),
                                                false,
-                                               StandardCharsets.UTF_8.name())) {
+                                               StandardCharsets.UTF_8)) {
             out.print(generatedString);
         }
 
@@ -564,15 +563,19 @@ class OMEROExtensionTest {
 
     @Test
     void testDownloadImage() throws IOException {
-        Object[]   args    = {1.0d, "."};
+        Path       tmpDir  = Files.createTempDirectory(null);
+        Object[]   args    = {1.0d, tmpDir.toString()};
         String     results = ext.handleExtension("downloadImage", args);
         String[]   paths   = results.split(",");
         List<File> files   = Arrays.stream(paths).map(File::new).collect(Collectors.toList());
         assertEquals(2, paths.length);
         assertTrue(files.get(0).exists());
         assertTrue(files.get(1).exists());
+        File parent = files.get(0).getParentFile();
         Files.deleteIfExists(files.get(0).toPath());
         Files.deleteIfExists(files.get(1).toPath());
+        Files.deleteIfExists(parent.toPath());
+        Files.deleteIfExists(tmpDir);
     }
 
 

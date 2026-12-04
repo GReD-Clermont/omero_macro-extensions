@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2021-2023 GReD
+ *  Copyright (C) 2021-2026 GReD
  *
  * This program is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License as published by the Free Software
@@ -31,6 +31,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 
@@ -40,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 
 @ExtendWith(TestResultLogger.class)
-class OMEROExtensionErrorTest {
+class OMEROExtensionErrorTest extends IntegrationTest {
 
     private static final Object[] NULL_ARRAY = {null, null, null, null};
 
@@ -54,9 +55,8 @@ class OMEROExtensionErrorTest {
 
     @BeforeEach
     public void setUp() {
-        final double port = 4064;
         ext = new OMEROMacroExtension();
-        Object[] args = {"omero", port, "testUser", "password"};
+        Object[] args = {HOSTNAME, PORT, "testUser", "password"};
         ext.handleExtension("connectToOMERO", args);
         System.setOut(new PrintStream(outContent));
         System.setErr(new PrintStream(errContent));
@@ -85,7 +85,7 @@ class OMEROExtensionErrorTest {
                     result.write(buffer, 0, length);
                     length = is.read(buffer);
                 }
-                expected += result.toString("UTF-8");
+                expected += result.toString(StandardCharsets.UTF_8);
             }
         }
         assertEquals(expected.trim(), outContent.toString().trim());
@@ -102,9 +102,8 @@ class OMEROExtensionErrorTest {
 
     @Test
     void testConnectionError() {
-        final double port = 4064;
         ext.handleExtension("disconnect", NULL_ARRAY);
-        Object[] args = {"omero", port, "omero", "password"};
+        Object[] args = {"omero", OMERO_PORT, "omero", "password"};
         ext.handleExtension("connectToOMERO", args);
         String expected = "Could not connect: Cannot connect to OMERO";
         assertEquals(expected, outContent.toString().trim());
